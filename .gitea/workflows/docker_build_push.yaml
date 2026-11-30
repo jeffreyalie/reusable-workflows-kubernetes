@@ -1,7 +1,7 @@
 name: Build & push the Docker image (no approval needed)
 on:
   workflow_call:
-    inputs:
+    secrets:
           VAULT_ADDR:
             required: true
           VAULT_ROLE_ID:
