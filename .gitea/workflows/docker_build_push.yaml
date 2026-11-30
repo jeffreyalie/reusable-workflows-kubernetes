@@ -16,9 +16,8 @@ on:
       VAULT_SECRET_ID:
         required: true
 
-
+jobs:
   build:
-    needs: namespace-secrets
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -73,7 +72,7 @@ on:
 
       - name: Push to local registry
         run: |
-          docker push ${{ inputs.IMAGE_REPO }}:${{ enputs.IMAGE_TAG }}
+          docker push ${{ inputs.IMAGE_REPO }}:${{ inputs.IMAGE_TAG }}
 
       - name: Summary
         run: echo "Built and pushed ${{ inputs.IMAGE_REPO }}:${{ inputs.IMAGE_TAG }}"
