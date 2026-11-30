@@ -3,8 +3,10 @@ on:
   workflow_call:
     inputs:
       IMAGE_REPO:
+        type: string
         required: true
       IMAGE_TAG:
+        type: string
         required: true
     secrets:
       VAULT_ADDR:
