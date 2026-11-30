@@ -1,0 +1,110 @@
+name: Deploy to live  (requires 'live' environment approval)
+
+on:
+  workflow_call:
+    inputs:
+      NAMESPACE:
+        type: string
+        required: true
+      RELEASE_NAME:
+        type: string
+        required: true
+      HELM_CHART_PATH:
+        type: string
+        required: true
+      VALUES_FILE:
+        type: string
+        required: true
+      IMAGE_REPO:
+        type: string
+        required: true
+      IMAGE_TAG:
+        type: string
+        required: true
+      ACCESS_UR:
+        type: string
+        required: true
+    secrets:
+      VAULT_ADDR:
+        required: true
+      VAULT_ROLE_ID:
+        required: true
+      VAULT_SECRET_ID:
+        required: true
+
+jobs:
+  deploy-live:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install helm
+        uses: azure/setup-helm@v4
+        with:
+          version: 'v3.16.4'
+
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Fetch MicroK8s kubeconfig from OpenBao
+        run: |
+          # Authenticate with AppRole
+          VAULT_TOKEN=$(curl -s -k -X POST "${VAULT_ADDR}/v1/auth/approle/login" \
+            -H "Content-Type: application/json" \
+            -d "{\"role_id\":\"${VAULT_ROLE_ID}\",\"secret_id\":\"${VAULT_SECRET_ID}\"}" \
+            | jq -r '.auth.client_token')
+
+          if [ -z "$VAULT_TOKEN" ] || [ "$VAULT_TOKEN" = "null" ]; then
+            echo "ERROR: OpenBao login failed"
+            exit 1
+          fi
+
+          # Fetch kubeconfig
+          curl -s -k \
+            -H "X-Vault-Token: ${VAULT_TOKEN}" \
+            "${VAULT_ADDR}/v1/homelab/data/microk8s" \
+            | jq -r '.data.data.kubeconfig' > /tmp/kubeconfig
+
+          if [ ! -s /tmp/kubeconfig ]; then
+            echo "ERROR: kubeconfig fetch failed or empty"
+            exit 1
+          fi
+          echo "Kubeconfig fetched successfully"
+
+      - name: Deploy to live namespace
+        run: |
+          export KUBECONFIG=/tmp/kubeconfig
+
+          helm upgrade --install ${{ inputs.RELEASE_NAME }} ${{ inputs.HELM_CHART_PATH }} \
+            --namespace ${{ inputs.NAMESPACE }} \
+            --create-namespace \
+            --values ${{ inputs.VALUES_FILE }} \
+            --set image.repository=${{ inputs.IMAGE_REPO }} \
+            --set image.tag=${{ inputs.IMAGE_TAG }} \
+            --wait --timeout 2m
+
+            echo "${{inputs.RELEASE_NAME}} deployed to ${{inputs.NAMESPACE}} successfully"
+
+      - name: Verify rollout
+        run: |
+          export KUBECONFIG=/tmp/kubeconfig
+          kubectl rollout restart deployment/${{ inputs.RELEASE_NAME }} -n ${{ inputs.NAMESPACE }}
+          kubectl rollout status deployment/${{ inputs.RELEASE_NAME }} -n ${{ inputs.NAMESPACE }} --timeout=90s
+
+          echo "${{ inputs.RELEASE_NAME }} restarted successfully"
+
+      - name: Cleanup kubeconfig
+        if: always()
+        run: |
+          rm -f /tmp/kubeconfig
+          echo "PR pipeline completed successfully"
+
+      - name: Summary
+        run: |
+          echo Image repo is "${{ inputs.IMAGE_REPO }}"
+          echo Image tag is "${{ inputs.IMAGE_TAG }}"
+          echo Deployemnt name is "${{ inputs.RELEASE_NAME }}"
+          echo Access URL is "${{ inputs.ACCESS_UR }}"
+          echo "Add live-nginx.local to your /etc/hosts file to access the app in live"
