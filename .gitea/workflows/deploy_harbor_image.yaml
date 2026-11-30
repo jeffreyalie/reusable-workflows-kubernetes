@@ -21,7 +21,7 @@ on:
       IMAGE_TAG:
         type: string
         required: true
-      ACCESS_UR:
+      ACCESS_URL:
         type: string
         required: true
     secrets:
@@ -106,5 +106,5 @@ jobs:
           echo Image repo is "${{ inputs.IMAGE_REPO }}"
           echo Image tag is "${{ inputs.IMAGE_TAG }}"
           echo Deployemnt name is "${{ inputs.RELEASE_NAME }}"
-          echo Access URL is "${{ inputs.ACCESS_UR }}"
+          echo Access URL is "${{ inputs.ACCESS_URL }}"
           echo "Add live-nginx.local to your /etc/hosts file to access the app in live"

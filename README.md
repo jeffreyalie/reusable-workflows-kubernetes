@@ -23,7 +23,7 @@
     VALUES_FILE:
     IMAGE_REPO:
     IMAGE_TAG:
-    ACCESS_UR:
+    ACCESS_URL:
   secrets:
       VAULT_ADDR:
       VAULT_ROLE_ID:
