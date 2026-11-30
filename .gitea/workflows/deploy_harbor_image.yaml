@@ -49,6 +49,10 @@ jobs:
         uses: azure/setup-kubectl@v4
 
       - name: Fetch MicroK8s kubeconfig from OpenBao
+        env:
+          VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+          VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
+          VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
         run: |
           # Authenticate with AppRole
           VAULT_TOKEN=$(curl -s -k -X POST "${VAULT_ADDR}/v1/auth/approle/login" \
