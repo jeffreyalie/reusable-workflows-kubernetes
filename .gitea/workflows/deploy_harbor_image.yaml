@@ -83,37 +83,59 @@ jobs:
           echo "Kubeconfig fetched successfully"
 
       - name: Deploy to live namespace
+        env:
+          KUBECONFIG: /tmp/kubeconfig
+          NAMESPACE: ${{ inputs.NAMESPACE }}
+          RELEASE_NAME: ${{ inputs.RELEASE_NAME }}
+          HELM_CHART_PATH: ${{ inputs.HELM_CHART_PATH }}
+          VALUES_FILE: ${{ inputs.VALUES_FILE }}
+          IMAGE_REPO: ${{ inputs.IMAGE_REPO }}
+          IMAGE_TAG: ${{ inputs.IMAGE_TAG }}
         run: |
-          export KUBECONFIG=/tmp/kubeconfig
+          set -euo pipefail
 
-          helm upgrade --install ${{ inputs.RELEASE_NAME }} ${{ inputs.HELM_CHART_PATH }} \
-            --namespace ${{ inputs.NAMESPACE }} \
+          chmod 600 "$KUBECONFIG"
+
+          helm upgrade --install "$RELEASE_NAME" "$HELM_CHART_PATH" \
+            --namespace "$NAMESPACE" \
             --create-namespace \
-            --values ${{ inputs.VALUES_FILE }} \
-            --set image.repository=${{ inputs.IMAGE_REPO }} \
-            --set image.tag=${{ inputs.IMAGE_TAG }} \
-            --wait --timeout 2m
+            --values "$VALUES_FILE" \
+            --set-string image.repository="$IMAGE_REPO" \
+            --set-string image.tag="$IMAGE_TAG" \
+            --wait --timeout 5m
 
-            echo "${{inputs.RELEASE_NAME}} deployed to ${{inputs.NAMESPACE}} successfully"
+          echo "${RELEASE_NAME} deployed to ${NAMESPACE} successfully"
 
       - name: Verify rollout
+        env:
+          KUBECONFIG: /tmp/kubeconfig
+          NAMESPACE: ${{ inputs.NAMESPACE }}
+          RELEASE_NAME: ${{ inputs.RELEASE_NAME }}
         run: |
-          export KUBECONFIG=/tmp/kubeconfig
-          kubectl rollout restart deployment/${{ inputs.RELEASE_NAME }} -n ${{ inputs.NAMESPACE }}
-          kubectl rollout status deployment/${{ inputs.RELEASE_NAME }} -n ${{ inputs.NAMESPACE }} --timeout=90s
+          set -euo pipefail
 
-          echo "${{ inputs.RELEASE_NAME }} restarted successfully"
+          kubectl rollout status \
+            "deployment/${RELEASE_NAME}" \
+            -n "$NAMESPACE" \
+            --timeout=90s
+
+          echo "${RELEASE_NAME} rollout verified successfully"
 
       - name: Cleanup kubeconfig
         if: always()
         run: |
           rm -f /tmp/kubeconfig
-          echo "PR pipeline completed successfully"
-
+          echo "Temporary kubeconfig removed"
       - name: Summary
+        env:
+          IMAGE_REPO: ${{ inputs.IMAGE_REPO }}
+          IMAGE_TAG: ${{ inputs.IMAGE_TAG }}
+          RELEASE_NAME: ${{ inputs.RELEASE_NAME }}
+          NAMESPACE: ${{ inputs.NAMESPACE }}
+          ACCESS_URL: ${{ inputs.ACCESS_URL }}
         run: |
-          echo Image repo is "${{ inputs.IMAGE_REPO }}"
-          echo Image tag is "${{ inputs.IMAGE_TAG }}"
-          echo Deployemnt name is "${{ inputs.RELEASE_NAME }}"
-          echo Access URL is "${{ inputs.ACCESS_URL }}"
-          echo "Add live-nginx.local to your /etc/hosts file to access the app in live"
+          echo "Image repository: ${IMAGE_REPO}"
+          echo "Image tag: ${IMAGE_TAG}"
+          echo "Deployment: ${RELEASE_NAME}"
+          echo "Namespace: ${NAMESPACE}"
+          echo "Access URL: ${ACCESS_URL}"
