@@ -54,27 +54,32 @@ jobs:
           VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
           VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
         run: |
+          set -euo pipefail
+          umask 077
+
           # Authenticate with AppRole
-          VAULT_TOKEN=$(curl -s -k -X POST "${VAULT_ADDR}/v1/auth/approle/login" \
+          VAULT_TOKEN=$(curl -fsSk \
+            -X POST "${VAULT_ADDR}/v1/auth/approle/login" \
             -H "Content-Type: application/json" \
             -d "{\"role_id\":\"${VAULT_ROLE_ID}\",\"secret_id\":\"${VAULT_SECRET_ID}\"}" \
-            | jq -r '.auth.client_token')
+            | jq -er '.auth.client_token')
 
-          if [ -z "$VAULT_TOKEN" ] || [ "$VAULT_TOKEN" = "null" ]; then
-            echo "ERROR: OpenBao login failed"
-            exit 1
-          fi
+          echo "::add-mask::${VAULT_TOKEN}"
 
           # Fetch kubeconfig
-          curl -s -k \
+          curl -fsSk \
             -H "X-Vault-Token: ${VAULT_TOKEN}" \
             "${VAULT_ADDR}/v1/homelab/data/microk8s" \
-            | jq -r '.data.data.kubeconfig' > /tmp/kubeconfig
+            | jq -er '.data.data.kubeconfig' > /tmp/kubeconfig
 
+          # Validate kubeconfig
           if [ ! -s /tmp/kubeconfig ]; then
-            echo "ERROR: kubeconfig fetch failed or empty"
+            echo "ERROR: kubeconfig is empty"
             exit 1
           fi
+
+          kubectl config view --kubeconfig=/tmp/kubeconfig >/dev/null
+
           echo "Kubeconfig fetched successfully"
 
       - name: Deploy to live namespace
