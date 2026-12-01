@@ -1,4 +1,4 @@
-name: Deploy to live  (requires 'live' environment approval)
+name: Deploy to live
 
 on:
   workflow_call:
@@ -35,6 +35,18 @@ on:
 jobs:
   deploy-live:
     runs-on: ubuntu-latest
+    env:
+      VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+      VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
+      VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
+      KUBECONFIG: /tmp/kubeconfig
+      NAMESPACE: ${{ inputs.NAMESPACE }}
+      RELEASE_NAME: ${{ inputs.RELEASE_NAME }}
+      HELM_CHART_PATH: ${{ inputs.HELM_CHART_PATH }}
+      VALUES_FILE: ${{ inputs.VALUES_FILE }}
+      IMAGE_REPO: ${{ inputs.IMAGE_REPO }}
+      IMAGE_TAG: ${{ inputs.IMAGE_TAG }}
+      ACCESS_URL: ${{ inputs.ACCESS_URL }}
 
     steps:
       - name: Checkout
@@ -49,10 +61,6 @@ jobs:
         uses: azure/setup-kubectl@v4
 
       - name: Fetch MicroK8s kubeconfig from OpenBao
-        env:
-          VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
-          VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
-          VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
         run: |
           set -euo pipefail
           umask 077
@@ -83,14 +91,6 @@ jobs:
           echo "Kubeconfig fetched successfully"
 
       - name: Deploy to live namespace
-        env:
-          KUBECONFIG: /tmp/kubeconfig
-          NAMESPACE: ${{ inputs.NAMESPACE }}
-          RELEASE_NAME: ${{ inputs.RELEASE_NAME }}
-          HELM_CHART_PATH: ${{ inputs.HELM_CHART_PATH }}
-          VALUES_FILE: ${{ inputs.VALUES_FILE }}
-          IMAGE_REPO: ${{ inputs.IMAGE_REPO }}
-          IMAGE_TAG: ${{ inputs.IMAGE_TAG }}
         run: |
           set -euo pipefail
 
@@ -107,10 +107,6 @@ jobs:
           echo "${RELEASE_NAME} deployed to ${NAMESPACE} successfully"
 
       - name: Verify rollout
-        env:
-          KUBECONFIG: /tmp/kubeconfig
-          NAMESPACE: ${{ inputs.NAMESPACE }}
-          RELEASE_NAME: ${{ inputs.RELEASE_NAME }}
         run: |
           set -euo pipefail
 
@@ -126,13 +122,8 @@ jobs:
         run: |
           rm -f /tmp/kubeconfig
           echo "Temporary kubeconfig removed"
+
       - name: Summary
-        env:
-          IMAGE_REPO: ${{ inputs.IMAGE_REPO }}
-          IMAGE_TAG: ${{ inputs.IMAGE_TAG }}
-          RELEASE_NAME: ${{ inputs.RELEASE_NAME }}
-          NAMESPACE: ${{ inputs.NAMESPACE }}
-          ACCESS_URL: ${{ inputs.ACCESS_URL }}
         run: |
           echo "Image repository: ${IMAGE_REPO}"
           echo "Image tag: ${IMAGE_TAG}"

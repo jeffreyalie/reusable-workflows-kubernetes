@@ -19,15 +19,17 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+      VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
+      VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
+      IMAGE_REPO: ${{ inputs.IMAGE_REPO }}
+      IMAGE_TAG: ${{ inputs.IMAGE_TAG }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Connect to Harbor via OpenBao credentials for docker push
-        env:
-          VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
-          VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
-          VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
         run: |
           # Authenticate with AppRole
           VAULT_TOKEN=$(curl -s -k -X POST "${VAULT_ADDR}/v1/auth/approle/login" \
@@ -67,12 +69,12 @@ jobs:
       - name: Build Docker image
         run: |
           docker build \
-            -t ${{ inputs.IMAGE_REPO }}:${{ inputs.IMAGE_TAG }} \
+            -t "${IMAGE_REPO}:${IMAGE_TAG}" \
             ./app
 
       - name: Push to local registry
         run: |
-          docker push ${{ inputs.IMAGE_REPO }}:${{ inputs.IMAGE_TAG }}
+          docker push "${IMAGE_REPO}:${IMAGE_TAG}"
 
       - name: Summary
-        run: echo "Built and pushed ${{ inputs.IMAGE_REPO }}:${{ inputs.IMAGE_TAG }}"
+        run: echo Built and pushed "${IMAGE_REPO}:${IMAGE_TAG}" to Harbor registry successfully.
