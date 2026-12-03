@@ -2,6 +2,9 @@ name: Build & push the Docker image (no approval needed)
 on:
   workflow_call:
     inputs:
+      HARBOR_ADDRESS:
+        type: string
+        required: true
       IMAGE_REPO:
         type: string
         required: true
@@ -19,12 +22,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    
     env:
+      HARBOR_ADDRESS: ${{ inputs.HARBOR_ADDRESS }}
+      IMAGE_REPO: ${{ inputs.IMAGE_REPO }}
+      IMAGE_TAG: ${{ inputs.IMAGE_TAG }}
       VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
       VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
       VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
-      IMAGE_REPO: ${{ inputs.IMAGE_REPO }}
-      IMAGE_TAG: ${{ inputs.IMAGE_TAG }}
+    
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,7 +66,7 @@ jobs:
           echo "::add-mask::$HARBOR_PASSWORD"
 
           # Authenticate Docker
-          printf '%s' "$HARBOR_PASSWORD" | docker login harbor.local \
+          printf '%s' "$HARBOR_PASSWORD" | docker login "$HARBOR_ADDRESS" \
             --username "$HARBOR_USERNAME" \
             --password-stdin
 
