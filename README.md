@@ -11,8 +11,6 @@
       VAULT_ADDR:
       VAULT_ROLE_ID:
       VAULT_SECRET_ID:
-      IMAGE_REPO:
-      IMAGE_TAG:
 ```
 2. Deploy namespace
 ```bash
