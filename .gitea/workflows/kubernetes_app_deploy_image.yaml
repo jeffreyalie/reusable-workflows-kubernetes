@@ -1,4 +1,4 @@
-name: Deploy to live
+name: Deploy to namespace
 
 on:
   workflow_call:
@@ -42,7 +42,7 @@ env:
   ACCESS_URL: ${{ inputs.ACCESS_URL }}
 
 jobs:
-  deploy-nginx:
+  deploy-image:
     runs-on: ubuntu-latest
 
     environment: ${{ inputs.NAMESPACE }}   # This job requires approval to run in the '${{ inputs.NAMESPACE }}' environment
@@ -89,7 +89,7 @@ jobs:
           chmod 600 ~/.kube/config
           [ -s ~/.kube/config ] || { echo "empty kubeconfig"; exit 1; }
 
-      - name: Deploy to live namespace
+      - name: Deploy to ${{ env.NAMESPACE }} namespace
         run: |
           set -euo pipefail
 
