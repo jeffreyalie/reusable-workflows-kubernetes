@@ -22,7 +22,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    
+
     env:
       HARBOR_ADDRESS: ${{ inputs.HARBOR_ADDRESS }}
       IMAGE_REPO: ${{ inputs.IMAGE_REPO }}
@@ -30,7 +30,7 @@ jobs:
       VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
       VAULT_ROLE_ID: ${{ secrets.VAULT_ROLE_ID }}
       VAULT_SECRET_ID: ${{ secrets.VAULT_SECRET_ID }}
-    
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
