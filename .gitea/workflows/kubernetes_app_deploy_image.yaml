@@ -23,7 +23,7 @@ on:
         required: true
       ACCESS_URL:
         type: string
-        required: true
+        required: false
     secrets:
       VAULT_ADDR:
         required: true
