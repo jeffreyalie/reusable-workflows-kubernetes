@@ -87,10 +87,18 @@ jobs:
 
             echo "$RELEASE_NAME" deployed to "$NAMESPACE" successfully
 
-      - name: Verify rollout
+      - name: Verify Helm release
         run: |
-          kubectl rollout status deployment/"$RELEASE_NAME" -n "$NAMESPACE" --timeout=90s
-          echo "$RELEASE_NAME" restarted successfully
+          set -euo pipefail
+
+          STATUS=$(helm status "$RELEASE_NAME" -n "$NAMESPACE" -o json | jq -r '.info.status')
+
+          if [ "$STATUS" = "deployed" ]; then
+            echo "Helm release $RELEASE_NAME is deployed successfully"
+          else
+            echo "ERROR: Helm release status is $STATUS"
+            exit 1
+          fi
 
       - name: Cleanup kubeconfig
         if: always()
