@@ -12,9 +12,6 @@ on:
       HELM_CHART_PATH:
         type: string
         required: true
-      VALUES_FILE:
-        type: string
-        required: true
     secrets:
       VAULT_ADDR:
         required: true
@@ -86,7 +83,6 @@ jobs:
           helm upgrade --install "$RELEASE_NAME" "$HELM_CHART_PATH" \
             --namespace "$NAMESPACE" \
             --create-namespace \
-            --values "$VALUES_FILE" \
             --wait --timeout 2m
 
             echo "$RELEASE_NAME" deployed to "$NAMESPACE" successfully
