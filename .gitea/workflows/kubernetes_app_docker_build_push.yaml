@@ -2,9 +2,6 @@ name: Build & push the Docker image (no approval needed)
 on:
   workflow_call:
     inputs:
-      HARBOR_ADDRESS:
-        type: string
-        required: true
       IMAGE_REPO:
         type: string
         required: true
@@ -19,7 +16,6 @@ on:
       VAULT_SECRET_ID:
         required: true
 env:
-  HARBOR_ADDRESS: ${{ inputs.HARBOR_ADDRESS }}
   IMAGE_REPO: ${{ inputs.IMAGE_REPO }}
   IMAGE_TAG: ${{ inputs.IMAGE_TAG }}
 
@@ -58,6 +54,7 @@ jobs:
             -H "X-Vault-Token: ${VAULT_TOKEN}" \
             "${VAULT_ADDR}/v1/homelab/data/harbor")
 
+          HARBOR_ADDRESS=$(echo "$HARBOR_SECRET" | jq -r '.data.data.harbor_addr')
           HARBOR_USERNAME=$(echo "$HARBOR_SECRET" | jq -r '.data.data.runner_username')
           HARBOR_PASSWORD=$(echo "$HARBOR_SECRET" | jq -r '.data.data.runner_password')
 

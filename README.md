@@ -20,7 +20,6 @@
 ```bash
   uses: admin/reusable-workflow-docker-push/.gitea/workflows/docker_build_push.yaml@main
   with:
-      HARBOR_ADDRESS:
       IMAGE_REPO:
       IMAGE_TAG:
   secrets:
