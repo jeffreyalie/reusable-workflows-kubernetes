@@ -1,6 +1,18 @@
 # Usage
 
-1. Docker build
+1. Namesapce secrets
+```bash
+  namespace-secrets:
+    name: Create namespace secrets
+    if: ${{ !inputs.LINT_ONLY }}
+    needs: go-linting
+    uses: admin/reusable-workflows-kubernetes/.gitea/workflows/kubernetes_namespace_secrets.yaml@main
+    with:
+      imagePullSecrets: harbor-pull
+      existingSecretName: openbao-creds
+      NAMESPACE: "dev staging live"
+```
+2. Docker build
 ```bash
   uses: admin/reusable-workflow-docker-push/.gitea/workflows/docker_build_push.yaml@main
   with:
@@ -12,7 +24,7 @@
       VAULT_ROLE_ID:
       VAULT_SECRET_ID:
 ```
-2. Deploy namespace
+3. Deploy namespace
 ```bash
   uses: admin/reusable-workflow-docker-push/.gitea/workflows/deploy_harbor_image.yaml@main
   with:
