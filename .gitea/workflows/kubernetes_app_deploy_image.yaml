@@ -89,7 +89,7 @@ jobs:
           chmod 600 ~/.kube/config
           [ -s ~/.kube/config ] || { echo "empty kubeconfig"; exit 1; }
 
-      - name: Deploy to ${{ env.NAMESPACE }} namespace
+      - name: Deploy to image to namespace
         run: |
           set -euo pipefail
 
