@@ -11,6 +11,10 @@
       imagePullSecrets: harbor-pull
       existingSecretName: openbao-creds
       NAMESPACE: "dev staging live"
+    secrets:
+      VAULT_ADDR:
+      VAULT_ROLE_ID:
+      VAULT_SECRET_ID:
 ```
 2. Docker build
 ```bash
