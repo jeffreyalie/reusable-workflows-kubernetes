@@ -18,7 +18,7 @@
 ```
 2. Docker build
 ```bash
-  uses: admin/reusable-workflow-docker-push/.gitea/workflows/docker_build_push.yaml@main
+  uses: admin/reusable-workflows-kubernetes/.gitea/workflows/docker_build_push.yaml@main
   with:
       IMAGE_REPO:
       IMAGE_TAG:
@@ -29,7 +29,7 @@
 ```
 3. Deploy docker image
 ```bash
-  uses: admin/reusable-workflow-docker-push/.gitea/workflows/deploy_harbor_image.yaml@main
+  uses: admin/reusable-workflows-kubernetes/.gitea/workflows/deploy_harbor_image.yaml@main
   with:
     NAMESPACE:
     RELEASE_NAME:
@@ -45,7 +45,7 @@
 ```
 4. Depkoy grafana helm
 ```bash
-  uses: admin/reusable-workflow-docker-push/.gitea/workflows/kubernetes_grafana_deploy.yaml@main
+  uses: admin/reusable-workflows-kubernetes/.gitea/workflows/kubernetes_grafana_deploy.yaml@main
   with:
     NAMESPACE:
     RELEASE_NAME:
